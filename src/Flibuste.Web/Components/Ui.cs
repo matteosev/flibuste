@@ -9,7 +9,7 @@ public static class Ui
 
     public static string ColorOf(int playerIndex) => PlayerColors[playerIndex % PlayerColors.Length];
 
-    public const string Coin = "🪙";
+    public const string Coin = "💰";
 
     public static string Symbol(Figure figure) => figure switch
     {
