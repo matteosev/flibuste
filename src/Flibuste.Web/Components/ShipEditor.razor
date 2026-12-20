@@ -10,7 +10,7 @@
                     title="Emplacement @number : @(locked ? "coffres" : Ui.Label(Draft[number - 1]))"
                     @onclick="() => Cycle(number)">
                 <span class="num">@number</span>
-                <span class="fig">@(locked ? "💰" : Ui.Symbol(Draft[number - 1]))</span>
+                <span class="fig">@(locked ? Ui.Coin : Ui.Symbol(Draft[number - 1]))</span>
             </button>
         }
     </div>

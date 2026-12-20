@@ -91,17 +91,20 @@ button:disabled { opacity: .6; cursor: default; }
 .side { display: grid; gap: .8rem; align-content: start; }
 .turn, .report, .log, .banner { background: white; border-radius: .8rem; padding: .8rem; }
 .turn { border-left: 6px solid var(--player); }
-.ships-table-wrap { overflow-x: auto; background: white; border-radius: .8rem; }
-.ships-table { width: 100%; border-collapse: collapse; font-size: .95rem; }
-.ships-table th, .ships-table td { padding: .35rem .5rem; text-align: center; border-bottom: 1px solid #eee3cf; white-space: nowrap; }
-.ships-table thead th { font-weight: 600; color: #555; font-size: .85rem; }
-.ships-table tbody th { text-align: left; border-left: 6px solid var(--player); }
-.ships-table tbody tr:last-child > * { border-bottom: none; }
-.ships-table tr.active { background: #fff6d6; }
-.ships-table .swatch { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; background: var(--player); margin-right: .4rem; vertical-align: middle; }
-.ships-table td.slot-col { width: 2rem; padding: .35rem .15rem; }
-.ships-table td.cannon { background: #e9eef5; }
-.ships-table td.pirate { background: #f5e9e9; }
+.ship-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: .5rem; }
+.ship-card { background: white; border-radius: .6rem; border: 2px solid transparent; border-left: 6px solid var(--player); overflow: hidden; font-size: .9rem; }
+.ship-card.active { border-color: var(--player); background: #fff6d6; }
+.ship-card header { display: flex; justify-content: space-between; gap: .4rem; padding: .2rem .45rem; font-weight: 600; }
+.ship-card .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ship-card .secured { font-weight: normal; white-space: nowrap; }
+.ship-card .cells { display: grid; border-top: 1px solid #eee3cf; }
+.ship-card .slots-row { grid-template-columns: repeat(6, 1fr); }
+.ship-card .totals-row { grid-template-columns: repeat(3, 1fr); }
+.ship-card .cells > span { text-align: center; padding: .15rem 0; min-height: 1.6rem; white-space: nowrap; }
+.ship-card .cells > span + span { border-left: 1px solid #eee3cf; }
+.ship-card .slots-row .cannon { background: #e9eef5; }
+.ship-card .slots-row .pirate { background: #f5e9e9; }
+.ship-card .slots-row .treasure { background: #fbf0c9; }
 .banner { font-size: 1.2rem; font-weight: bold; text-align: center; }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .hint { color: #555; margin: .3rem 0 .6rem; }

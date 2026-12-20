@@ -28,7 +28,7 @@
             {
                 <SvgLabel X="@F(cx)" Y="@F(cy - 12)" Class="label">@lair.Tile.Name</SvgLabel>
                 <SvgLabel X="@F(cx)" Y="@F(cy + 6)" Class="label small">@LairFigures(lair)</SvgLabel>
-                <SvgLabel X="@F(cx)" Y="@F(cy + 24)" Class="label small">💰 @lair.Chests.Sum()</SvgLabel>
+                <SvgLabel X="@F(cx)" Y="@F(cy + 24)" Class="label small">@Ui.Coin @lair.Chests.Sum()</SvgLabel>
             }
             else if (kind == CellKind.Lair)
             {

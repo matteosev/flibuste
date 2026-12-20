@@ -1,0 +1,37 @@
+@* État des bateaux : une carte compacte par joueur.
+   Ligne 1 : nom et trésors à l'abri / objectif. Ligne 2 : les 6 emplacements.
+   Ligne 3 : canons, pirates et trésors à bord. *@
+
+<div class="ship-cards">
+    @foreach (var player in Game.Players)
+    {
+        var ship = player.Ship;
+        <section class="ship-card @(player == Game.CurrentPlayer ? "active" : "")" style="--player: @Ui.ColorOf(player.Index)"
+                 aria-label="Bateau de @player.Name">
+            <header title="Trésors à l'abri / objectif">
+                <span class="name">@player.Name</span>
+                <span class="secured">(@player.SecuredTreasures/@Game.TreasuresToWin @Ui.Coin)</span>
+            </header>
+            <div class="cells slots-row">
+                @for (var n = 1; n <= Ship.SlotCount; n++)
+                {
+                    var figure = ship.SlotAt(n);
+                    var treasure = n == Ship.TreasureSlot && ship.CarriesTreasure;
+                    <span class="@(treasure ? "treasure" : figure.ToString().ToLowerInvariant())"
+                          title="Emplacement @n : @(treasure ? "coffres" : Ui.Label(figure))">
+                        @(treasure ? Ui.Coin : figure == Figure.None ? "" : Ui.Symbol(figure))
+                    </span>
+                }
+            </div>
+            <div class="cells totals-row">
+                <span title="Canons">@ship.Cannons @Ui.Symbol(Figure.Cannon)</span>
+                <span title="Pirates">@ship.Pirates @Ui.Symbol(Figure.Pirate)</span>
+                <span title="Trésors à bord : @Ui.Chests(ship.Chests)">@ship.Treasures @Ui.Coin</span>
+            </div>
+        </section>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Game Game { get; set; } = default!;
+}
