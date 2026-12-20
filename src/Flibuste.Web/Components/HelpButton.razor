@@ -1,0 +1,59 @@
+@* Bouton « ? » : affiche le texte d'aide dans une bulle au-dessus du reste de la page.
+   La bulle se ferme d'un tap n'importe où, avec la touche Échap ou en retouchant « ? ». *@
+@inject IJSRuntime JS
+
+<button @ref="_button" class="icon" title="Aide" aria-label="Afficher l'aide"
+        aria-expanded="@(_open ? "true" : "false")" @onclick="Toggle">?</button>
+
+@if (_open)
+{
+    <div class="bubble-backdrop" @onclick="Close"></div>
+    <div class="bubble @(_above ? "above" : "below")" role="tooltip" tabindex="-1" style="@_style"
+         @ref="_bubble" @onclick="Close" @onkeydown="OnKeyDown">
+        @Text
+    </div>
+}
+
+@code {
+    private ElementReference _button;
+    private ElementReference _bubble;
+    private bool _open;
+    private bool _above;
+    private string _style = "";
+    private bool _focus;
+
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+
+    private async Task Toggle()
+    {
+        if (_open) { Close(); return; }
+        var r = await JS.InvokeAsync<Rect>("flibuste.rect", _button);
+        // Bulle alignée sur le bord droit du bouton ; au-dessus si le bouton est dans la moitié basse.
+        _above = r.Top > r.ViewportHeight / 2;
+        var right = Math.Max(8, r.ViewportWidth - r.Right);
+        var vertical = _above
+            ? $"bottom: {r.ViewportHeight - r.Top + 8:0}px"
+            : $"top: {r.Bottom + 8:0}px";
+        _style = $"{vertical}; right: {right:0}px";
+        _open = true;
+        _focus = true;
+    }
+
+    private void Close() => _open = false;
+
+    private void OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") Close();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focus && _open)
+        {
+            _focus = false;
+            await _bubble.FocusAsync();
+        }
+    }
+
+    private sealed record Rect(double Top, double Bottom, double Right, double ViewportWidth, double ViewportHeight);
+}
