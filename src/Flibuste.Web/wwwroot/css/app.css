@@ -89,7 +89,7 @@ button:disabled { opacity: .6; cursor: default; }
 .ship.active ellipse { stroke: gold; stroke-width: 4; }
 
 .side { display: grid; gap: .8rem; align-content: start; }
-.turn, .report, .log, .banner { background: white; border-radius: .8rem; padding: .8rem; }
+.turn, .report, .banner { background: white; border-radius: .8rem; padding: .8rem; }
 .turn { border-left: 6px solid var(--player); }
 .ship-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: .5rem; }
 .ship-card { background: white; border-radius: .6rem; border: 2px solid transparent; border-left: 6px solid var(--player); overflow: hidden; font-size: .9rem; }
@@ -111,7 +111,19 @@ button:disabled { opacity: .6; cursor: default; }
 .error { color: var(--danger); margin: .5rem 0 0; }
 .dice { font-size: 1.8rem; letter-spacing: .2rem; }
 .report p { margin: .2rem 0; }
-.log ol { padding-left: 1.4rem; margin: .4rem 0 0; font-size: .9rem; }
+/* Bouton du coin haut-droit (journal) */
+.card-with-corner { position: relative; }
+.card-with-corner h2 { padding-right: 2.6rem; }
+button.icon { padding: .2rem .45rem; line-height: 1; font-size: 1.1rem; }
+button.corner { position: absolute; top: .5rem; right: .5rem; }
+
+/* Fenêtre modale */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(20, 24, 33, .55); display: grid; place-items: center; padding: 1rem; z-index: 100; }
+.modal { background: white; border-radius: .8rem; width: min(36rem, 100%); max-height: min(80dvh, 100%); display: flex; flex-direction: column; padding: .8rem 1rem 1rem; outline: none; }
+.modal header { display: flex; justify-content: space-between; align-items: center; }
+.modal header h2 { margin: 0; }
+.modal ol { overflow-y: auto; margin: .6rem 0 0; padding-left: 2rem; font-size: .95rem; }
+.modal li { padding: .15rem 0; }
 
 .slots { display: flex; gap: .3rem; margin-bottom: .4rem; }
 .slot { display: inline-flex; flex-direction: column; align-items: center; width: 2.6rem; padding: .2rem; border-radius: .4rem; border: 1px solid #c9b99a; background: #fffaf0; }

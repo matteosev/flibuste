@@ -1,0 +1,41 @@
+@* Fenêtre modale du journal : tout l'historique, le plus récent en haut.
+   Se ferme avec le bouton, la touche Échap ou un clic à côté. *@
+
+<div class="modal-backdrop" @onclick="Close">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="log-title" tabindex="-1"
+         @ref="_dialog" @onclick:stopPropagation @onkeydown="OnKeyDown">
+        <header>
+            <h2 id="log-title">Journal</h2>
+            <button class="icon" title="Fermer" aria-label="Fermer" @onclick="Close">✕</button>
+        </header>
+        @if (Lines.Count == 0)
+        {
+            <p class="hint">Rien pour l'instant.</p>
+        }
+        else
+        {
+            <ol reversed>
+                @foreach (var line in Lines.Reverse())
+                {
+                    <li>@line</li>
+                }
+            </ol>
+        }
+    </div>
+</div>
+
+@code {
+    private ElementReference _dialog;
+
+    [Parameter, EditorRequired] public IReadOnlyList<string> Lines { get; set; } = [];
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await _dialog.FocusAsync();
+    }
+
+    private Task Close() => OnClose.InvokeAsync();
+
+    private Task OnKeyDown(KeyboardEventArgs e) => e.Key == "Escape" ? Close() : Task.CompletedTask;
+}
