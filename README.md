@@ -32,6 +32,14 @@ dotnet publish src/Flibuste.Web -c Release -o publish
 npx http-server publish/wwwroot -p 8080 --brotli
 ```
 
+## Déployer sur GitHub Pages
+
+Le workflow `.github/workflows/deploy-pages.yml` se lance à la main : onglet **Actions**, « Déployer sur GitHub Pages », **Run workflow**. Il lance les tests, publie `Flibuste.Web` avec la base `/flibuste/` et la met en ligne sur `https://matteosev.github.io/flibuste/`.
+
+Prérequis, une seule fois : dans **Settings > Pages**, choisir **GitHub Actions** comme source.
+
+`404.html` renvoie les liens profonds vers `index.html`, qui restaure le chemin demandé. Le service worker déduit son sous-chemin de sa propre URL, il marche donc en local comme sur Pages.
+
 ## Règles implémentées
 
 - Préparation : chaque joueur répartit canons et pirates sur ses 6 emplacements (5 de chaque au plus).
