@@ -35,7 +35,7 @@ public sealed class Game
         _players = playerNames.Select((name, i) => new Player(i, name, Board.Port)).ToList();
 
         var sites = Board.LairSites.ToList();
-        var deck = (tiles ?? LairTile.Placeholders).ToList();
+        var deck = (tiles ?? LairTile.Standard).ToList();
         if (deck.Count < sites.Count)
             throw new ArgumentException("Pas assez de tuiles repaire pour le plateau.", nameof(tiles));
         (shuffle ?? Random.Shared).Shuffle(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(deck));

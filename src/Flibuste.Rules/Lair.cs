@@ -7,21 +7,22 @@ public sealed record LairSlotDefinition(int? Number, Figure Figure);
 public sealed record LairTile(string Name, int Treasures, IReadOnlyList<LairSlotDefinition> Slots)
 {
     /// <summary>
-    /// Tuiles provisoires, inventées pour le prototype. À remplacer par les vraies valeurs des 10 tuiles.
-    /// Total des trésors : 35 (la réserve en contient 36).
+    /// Les 10 tuiles du jeu, relevées sur la boîte. Les numéros suivent l'ordre des emplacements sur la tuile
+    /// (1 à 4 au plus) ; null = canon sans numéro, indestructible. Total des trésors : 36, soit tous les coffres.
+    /// Les noms sont propres à cette adaptation.
     /// </summary>
-    public static IReadOnlyList<LairTile> Placeholders { get; } =
+    public static IReadOnlyList<LairTile> Standard { get; } =
     [
         Tile("Crique", 2, (1, Figure.Cannon), (2, Figure.Pirate)),
-        Tile("Grotte", 2, (1, Figure.Cannon), (3, Figure.Pirate), (5, Figure.Cannon)),
-        Tile("Récif", 3, (2, Figure.Cannon), (4, Figure.Pirate), (6, Figure.Cannon)),
-        Tile("Lagon", 3, (1, Figure.Cannon), (3, Figure.Cannon), (5, Figure.Pirate)),
-        Tile("Falaise", 3, (2, Figure.Pirate), (4, Figure.Cannon), (null, Figure.Cannon)),
-        Tile("Comptoir", 4, (1, Figure.Cannon), (2, Figure.Cannon), (4, Figure.Pirate), (6, Figure.Pirate)),
-        Tile("Tour", 4, (3, Figure.Cannon), (5, Figure.Pirate), (6, Figure.Cannon), (null, Figure.Cannon)),
-        Tile("Bastion", 4, (1, Figure.Cannon), (2, Figure.Cannon), (3, Figure.Pirate), (4, Figure.Pirate)),
+        Tile("Grotte", 2, (1, Figure.Cannon), (2, Figure.Cannon), (3, Figure.Pirate)),
+        Tile("Récif", 3, (1, Figure.Pirate), (null, Figure.Cannon), (null, Figure.Cannon)),
+        Tile("Lagon", 3, (1, Figure.Cannon), (2, Figure.Cannon), (3, Figure.Pirate), (4, Figure.Pirate)),
+        Tile("Falaise", 3, (1, Figure.Cannon), (2, Figure.Cannon), (3, Figure.Pirate), (4, Figure.Pirate)),
+        Tile("Comptoir", 4, (1, Figure.Pirate), (2, Figure.Pirate), (null, Figure.Cannon)),
+        Tile("Tour", 4, (1, Figure.Cannon), (2, Figure.Cannon), (3, Figure.Cannon), (4, Figure.Pirate), (null, Figure.Cannon)),
+        Tile("Repaire des Brumes", 5, (1, Figure.Pirate), (2, Figure.Pirate), (3, Figure.Pirate), (null, Figure.Cannon)),
         Tile("Citadelle", 5, (1, Figure.Cannon), (2, Figure.Cannon), (3, Figure.Pirate), (4, Figure.Pirate), (null, Figure.Cannon)),
-        Tile("Forteresse", 5, (2, Figure.Cannon), (3, Figure.Cannon), (5, Figure.Pirate), (6, Figure.Pirate), (null, Figure.Cannon)),
+        Tile("Forteresse", 5, (1, Figure.Cannon), (2, Figure.Cannon), (3, Figure.Cannon), (4, Figure.Pirate), (null, Figure.Cannon), (null, Figure.Cannon)),
     ];
 
     public static LairTile Tile(string name, int treasures, params (int? number, Figure figure)[] slots) =>

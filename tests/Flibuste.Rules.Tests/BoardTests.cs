@@ -34,9 +34,9 @@ public class BoardTests
     }
 
     [Fact]
-    public void Placeholder_tiles_fit_the_chest_supply()
+    public void Lair_tiles_hold_exactly_every_chest()
     {
-        Assert.Equal(10, LairTile.Placeholders.Count);
-        Assert.True(LairTile.Placeholders.Sum(t => t.Treasures) <= 36);
+        Assert.Equal(10, LairTile.Standard.Count);
+        Assert.Equal(36, LairTile.Standard.Sum(t => t.Treasures));
     }
 }

@@ -57,10 +57,10 @@ Prérequis, une seule fois : dans **Settings > Pages**, choisir **GitHub Actions
 
 ## Simplifications provisoires
 
-- **Tuiles repaire inventées** (`LairTile.Placeholders`) : à remplacer par les valeurs réelles des 10 tuiles.
 - Quand des coffres arrivent à bord, la figurine de l'emplacement 6 va sur le premier emplacement libre,
   sinon dans la réserve (dans le jeu, le joueur choisit).
 - Le vainqueur prend automatiquement la meilleure combinaison de coffres sous la limite de 6.
   « Faire la monnaie » avec la réserve n'est pas encore géré.
 - Le déchargement au port est automatique.
+- Les 10 tuiles repaire (`LairTile.Standard`) reprennent la force et les trésors des tuiles du jeu ; leurs noms sont inventés.
 - La carte est une création originale (1 port, 26 cases Mer, 10 repaires).
