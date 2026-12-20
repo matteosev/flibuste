@@ -20,7 +20,9 @@
             <polygon points="@Polygon(cx, cy)" />
             @if (kind == CellKind.Port)
             {
-                <SvgLabel X="@F(cx)" Y="@F(cy + 5)" Class="label">⚓ Port</SvgLabel>
+                @* Avec des bateaux au port, l'étiquette descend sous leur grille. *@
+                var crowded = Game.Players.Any(p => p.Ship.Position == hex);
+                <SvgLabel X="@F(cx)" Y="@F(cy + (crowded ? 33 : 5))" Class="label">⚓ Port</SvgLabel>
             }
             else if (lair is not null && !lair.Revealed)
             {
@@ -46,20 +48,21 @@
     @foreach (var group in Game.Players.GroupBy(p => p.Ship.Position))
     {
         var (cx, cy) = Center(group.Key);
-        var ships = group.ToList();
+        var ships = group.OrderBy(p => p.Index).ToList();
+        var (slots, width) = ShipLayout(ships.Count);
+        var height = width * ShipRatio;
+        var lift = group.Key == Game.Board.Port ? 6 : 0;
         for (var i = 0; i < ships.Count; i++)
         {
             var player = ships[i];
-            var angle = ships.Count == 1 ? 0 : 2 * Math.PI * i / ships.Count;
-            var radius = ships.Count == 1 ? 0 : 18;
-            var x = cx + radius * Math.Cos(angle);
-            var y = cy + radius * Math.Sin(angle) - (group.Key == Game.Board.Port ? 20 : 0);
+            var x = cx + slots[i].dx;
+            var y = cy + slots[i].dy - lift;
             <g class="ship @(player == Game.CurrentPlayer ? "active" : "")" style="color: @Ui.ColorOf(player.Index)">
-                <use href="#pirate-ship" x="@F(x - ShipWidth / 2)" y="@F(y - ShipHeight / 2)"
-                     width="@F(ShipWidth)" height="@F(ShipHeight)" />
+                <use href="#pirate-ship" x="@F(x - width / 2)" y="@F(y - height / 2)"
+                     width="@F(width)" height="@F(height)" />
                 @if (player.Ship.CarriesTreasure)
                 {
-                    <SvgLabel X="@F(x + 1)" Y="@F(y + 13)" Class="label tiny">@player.Ship.Treasures</SvgLabel>
+                    <SvgLabel X="@F(x + width / 40)" Y="@F(y + height * 0.36)" Class="label tiny">@player.Ship.Treasures</SvgLabel>
                 }
             </g>
         }
@@ -68,8 +71,22 @@
 
 @code {
     private const double R = 44;
-    private const double ShipWidth = 40;
-    private const double ShipHeight = ShipWidth * 52 / 60;
+    private const double ShipRatio = 52.0 / 60; // hauteur / largeur du symbole
+
+    /// <summary>
+    /// Disposition des bateaux d'une même case en grille sans chevauchement :
+    /// décalages depuis le centre de l'hexagone et largeur commune, réduite avec le nombre.
+    /// </summary>
+    private static ((double dx, double dy)[] slots, double width) ShipLayout(int count) => count switch
+    {
+        1 => (new (double, double)[] { (0, 0) }, 40),
+        2 => (new (double, double)[] { (-18, 0), (18, 0) }, 34),
+        3 => (new (double, double)[] { (-16, -11), (16, -11), (0, 12) }, 30),
+        4 => (new (double, double)[] { (-16, -11), (16, -11), (-16, 12), (16, 12) }, 30),
+        5 => (new (double, double)[] { (-24, -10.5), (0, -10.5), (24, -10.5), (-12, 11), (12, 11) }, 24),
+        _ => (new (double, double)[] { (-24, -10.5), (0, -10.5), (24, -10.5), (-24, 11), (0, 11), (24, 11) }, 24),
+    };
+
     private static readonly double H = Math.Sqrt(3) * R;
     private static readonly System.Globalization.CultureInfo Inv = System.Globalization.CultureInfo.InvariantCulture;
 
