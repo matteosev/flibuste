@@ -1,0 +1,45 @@
+@* État de tous les bateaux, une ligne par joueur. *@
+
+<div class="ships-table-wrap">
+    <table class="ships-table">
+        <thead>
+            <tr>
+                <th scope="col">Joueur</th>
+                @for (var n = 1; n <= Ship.SlotCount; n++)
+                {
+                    <th scope="col" class="slot-col">@n</th>
+                }
+                <th scope="col" title="Canons">💣</th>
+                <th scope="col" title="Pirates">☠</th>
+                <th scope="col">À bord</th>
+                <th scope="col">À l'abri</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var player in Game.Players)
+            {
+                var ship = player.Ship;
+                <tr class="@(player == Game.CurrentPlayer ? "active" : "")" style="--player: @Ui.ColorOf(player.Index)">
+                    <th scope="row"><span class="swatch"></span>@player.Name</th>
+                    @for (var n = 1; n <= Ship.SlotCount; n++)
+                    {
+                        var figure = ship.SlotAt(n);
+                        var treasure = n == Ship.TreasureSlot && ship.CarriesTreasure;
+                        <td class="slot-col @figure.ToString().ToLowerInvariant()"
+                            title="Emplacement @n : @(treasure ? "coffres" : Ui.Label(figure))">
+                            @(treasure ? "💰" : Ui.Symbol(figure))
+                        </td>
+                    }
+                    <td>@ship.Cannons</td>
+                    <td>@ship.Pirates</td>
+                    <td title="@Ui.Chests(ship.Chests)">@ship.Treasures</td>
+                    <td><strong>@player.SecuredTreasures</strong> / @Game.TreasuresToWin</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Game Game { get; set; } = default!;
+}

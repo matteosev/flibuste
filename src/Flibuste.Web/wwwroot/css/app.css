@@ -37,8 +37,22 @@ button:disabled { opacity: .6; cursor: default; }
 .player-name .swatch { width: 1.2rem; height: 1.2rem; border-radius: 50%; background: var(--player); }
 .player-name input, select { font: inherit; padding: .35rem; }
 
-.table { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 1rem; padding: 1rem; }
-@media (max-width: 900px) { .table { grid-template-columns: 1fr; } }
+/* Grande largeur : plateau puis tableau des bateaux à gauche, tour et journal à droite.
+   Petite largeur : plateau, tour, puis tableau. */
+.table {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    grid-template-areas: "board side" "ships side";
+    grid-template-rows: auto 1fr;
+    gap: 1rem;
+    padding: 1rem;
+}
+.board-area { grid-area: board; }
+.ships-area { grid-area: ships; }
+.side { grid-area: side; }
+@media (max-width: 900px) {
+    .table { grid-template-columns: 1fr; grid-template-areas: "board" "side" "ships"; grid-template-rows: auto; }
+}
 
 .board { width: 100%; height: auto; display: block; background: #3d6b3a; border-radius: .8rem; touch-action: manipulation; }
 .cell polygon { stroke: #e8f2fa; stroke-width: 1.5; }
@@ -57,11 +71,19 @@ button:disabled { opacity: .6; cursor: default; }
 .ship.active ellipse { stroke: gold; stroke-width: 4; }
 
 .side { display: grid; gap: .8rem; align-content: start; }
-.turn, .player-card, .report, .log, .banner { background: white; border-radius: .8rem; padding: .8rem; }
+.turn, .report, .log, .banner { background: white; border-radius: .8rem; padding: .8rem; }
 .turn { border-left: 6px solid var(--player); }
-.player-card { border-left: 6px solid var(--player); }
-.player-card.active { box-shadow: 0 0 0 2px var(--player); }
-.player-card p { margin: .25rem 0; }
+.ships-table-wrap { overflow-x: auto; background: white; border-radius: .8rem; }
+.ships-table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.ships-table th, .ships-table td { padding: .35rem .5rem; text-align: center; border-bottom: 1px solid #eee3cf; white-space: nowrap; }
+.ships-table thead th { font-weight: 600; color: #555; font-size: .85rem; }
+.ships-table tbody th { text-align: left; border-left: 6px solid var(--player); }
+.ships-table tbody tr:last-child > * { border-bottom: none; }
+.ships-table tr.active { background: #fff6d6; }
+.ships-table .swatch { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; background: var(--player); margin-right: .4rem; vertical-align: middle; }
+.ships-table td.slot-col { width: 2rem; padding: .35rem .15rem; }
+.ships-table td.cannon { background: #e9eef5; }
+.ships-table td.pirate { background: #f5e9e9; }
 .banner { font-size: 1.2rem; font-weight: bold; text-align: center; }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .hint { color: #555; margin: .3rem 0 .6rem; }

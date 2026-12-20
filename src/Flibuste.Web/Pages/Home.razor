@@ -55,6 +55,10 @@ else
                        OnMove="Move" OnAttackLair="AttackLair" />
         </section>
 
+        <section class="ships-area">
+            <ShipsTable Game="_game" />
+        </section>
+
         <aside class="side">
             @if (_game.Phase == GamePhase.Finished)
             {
@@ -102,11 +106,6 @@ else
                         <p>Riposte : <span class="dice">@string.Join(" ", _lastReport.Riposte.Dice.Select(Ui.Die))</span></p>
                     }
                 </div>
-            }
-
-            @foreach (var player in _game.Players)
-            {
-                <PlayerCard Player="player" Active="player == _game.CurrentPlayer" Goal="_game.TreasuresToWin" />
             }
 
             <details class="log" open>
