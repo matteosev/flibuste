@@ -1,0 +1,87 @@
+:root {
+    --ink: #1d2433;
+    --paper: #f6efe0;
+    --sea: #2f7fb8;
+    --sea-hi: #63b4e8;
+    --land: #8b6b45;
+    --lair: #6e5a44;
+    --danger: #c0392b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3 { margin: 0 0 .5rem; }
+h1:focus { outline: none; }
+
+button {
+    font: inherit;
+    padding: .45rem .9rem;
+    border-radius: .5rem;
+    border: 1px solid #b9a98a;
+    background: #fffaf0;
+    cursor: pointer;
+}
+button.primary { background: var(--ink); color: white; border-color: var(--ink); }
+button.attack { background: var(--danger); color: white; border-color: var(--danger); }
+button:disabled { opacity: .6; cursor: default; }
+
+.topbar { display: flex; align-items: center; justify-content: space-between; padding: .6rem 1rem; background: var(--ink); color: white; }
+.topbar h1 { font-size: 1.3rem; margin: 0; }
+
+.lobby, .setup { max-width: 32rem; margin: 2rem auto; padding: 1.5rem; background: white; border-radius: 1rem; display: grid; gap: .8rem; }
+.setup { border-top: 6px solid var(--player); }
+.player-name { display: flex; gap: .5rem; align-items: center; }
+.player-name .swatch { width: 1.2rem; height: 1.2rem; border-radius: 50%; background: var(--player); }
+.player-name input, select { font: inherit; padding: .35rem; }
+
+.table { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 1rem; padding: 1rem; }
+@media (max-width: 900px) { .table { grid-template-columns: 1fr; } }
+
+.board { width: 100%; height: auto; display: block; background: #3d6b3a; border-radius: .8rem; touch-action: manipulation; }
+.cell polygon { stroke: #e8f2fa; stroke-width: 1.5; }
+.cell.sea polygon { fill: var(--sea); }
+.cell.port polygon { fill: var(--land); }
+.cell.lair polygon { fill: var(--lair); }
+.cell.lair.revealed polygon { fill: #9a7b55; }
+.cell.looted polygon { fill: #555; }
+.cell.reachable polygon { fill: var(--sea-hi); cursor: pointer; }
+.cell.attackable polygon { stroke: var(--danger); stroke-width: 5; cursor: pointer; }
+.label { text-anchor: middle; font-size: 13px; fill: white; pointer-events: none; }
+.label.big { font-size: 26px; }
+.label.small { font-size: 11px; }
+.label.tiny { font-size: 10px; font-weight: bold; fill: black; }
+.ship ellipse { stroke: white; stroke-width: 2; pointer-events: none; }
+.ship.active ellipse { stroke: gold; stroke-width: 4; }
+
+.side { display: grid; gap: .8rem; align-content: start; }
+.turn, .player-card, .report, .log, .banner { background: white; border-radius: .8rem; padding: .8rem; }
+.turn { border-left: 6px solid var(--player); }
+.player-card { border-left: 6px solid var(--player); }
+.player-card.active { box-shadow: 0 0 0 2px var(--player); }
+.player-card p { margin: .25rem 0; }
+.banner { font-size: 1.2rem; font-weight: bold; text-align: center; }
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.hint { color: #555; margin: .3rem 0 .6rem; }
+.error { color: var(--danger); margin: .5rem 0 0; }
+.dice { font-size: 1.8rem; letter-spacing: .2rem; }
+.report p { margin: .2rem 0; }
+.log ol { padding-left: 1.4rem; margin: .4rem 0 0; font-size: .9rem; }
+
+.slots { display: flex; gap: .3rem; margin-bottom: .4rem; }
+.slot { display: inline-flex; flex-direction: column; align-items: center; width: 2.6rem; padding: .2rem; border-radius: .4rem; border: 1px solid #c9b99a; background: #fffaf0; }
+.slot .num { font-size: .7rem; color: #777; }
+.slot .fig { font-size: 1.2rem; min-height: 1.5rem; }
+.slot.cannon { background: #e9eef5; }
+.slot.pirate { background: #f5e9e9; }
+
+/* Chargement et erreurs Blazor (modèle d'origine) */
+.loading-progress { position: absolute; display: block; width: 8rem; height: 8rem; inset: 20vh 0 auto 0; margin: 0 auto; }
+.loading-progress circle { fill: none; stroke: #e0e0e0; stroke-width: 0.6rem; transform-origin: 50% 50%; transform: rotate(-90deg); }
+.loading-progress circle:last-child { stroke: var(--ink); stroke-dasharray: calc(3.141 * var(--blazor-load-percentage, 0%) * 0.8), 500%; transition: stroke-dasharray 0.05s ease-in-out; }
+.loading-progress-text { position: absolute; text-align: center; font-weight: bold; inset: calc(20vh + 3.25rem) 0 auto 0.2rem; }
+.loading-progress-text:after { content: var(--blazor-load-percentage-text, "Chargement"); }
+#blazor-error-ui { background: lightyellow; bottom: 0; box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2); display: none; left: 0; padding: 0.6rem 1.25rem 0.7rem 1.25rem; position: fixed; width: 100%; z-index: 1000; }
+#blazor-error-ui .dismiss { cursor: pointer; position: absolute; right: 0.75rem; top: 0.5rem; }

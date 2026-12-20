@@ -1,0 +1,197 @@
+@page "/"
+
+<PageTitle>Flibuste</PageTitle>
+
+<header class="topbar">
+    <h1>🏴 Flibuste</h1>
+    @if (_game is not null)
+    {
+        <button @onclick="Reset">Nouvelle partie</button>
+    }
+</header>
+
+@if (_game is null)
+{
+    <section class="lobby">
+        <h2>Nouvelle partie</h2>
+        <p>Tous les joueurs jouent sur cet appareil, chacun son tour.</p>
+        <label>
+            Nombre de joueurs
+            <select @bind="PlayerCount">
+                @for (var n = Game.MinPlayers; n <= Game.MaxPlayers; n++)
+                {
+                    <option value="@n">@n</option>
+                }
+            </select>
+        </label>
+        @for (var i = 0; i < PlayerCount; i++)
+        {
+            var index = i;
+            <label class="player-name" style="--player: @Ui.ColorOf(index)">
+                <span class="swatch"></span>
+                <input @bind="_names[index]" />
+            </label>
+        }
+        <button class="primary" @onclick="NewGame">Commencer</button>
+    </section>
+}
+else if (_game.Phase == GamePhase.Setup)
+{
+    var player = _game.Players.First(p => !_game.IsConfigured(p.Index));
+    <section class="setup" style="--player: @Ui.ColorOf(player.Index)">
+        <h2>@player.Name, équipez votre bateau</h2>
+        <p>Placez un canon ou un pirate sur chaque emplacement (5 canons et 5 pirates au plus).
+           Les pirates donnent la portée de déplacement, les canons le nombre de dés en attaque.</p>
+        <ShipEditor @key="player.Index" Initial="DefaultCrew" ConfirmLabel="Prêt"
+                    OnConfirm="crew => Configure(player.Index, crew)" />
+        <Error Message="@_error" />
+    </section>
+}
+else
+{
+    <main class="table">
+        <section class="board-area">
+            <BoardView Game="_game" Reachable="_reachable" AttackableLairs="_attackableLairs"
+                       OnMove="Move" OnAttackLair="AttackLair" />
+        </section>
+
+        <aside class="side">
+            @if (_game.Phase == GamePhase.Finished)
+            {
+                <div class="banner">🏆 Victoire : @string.Join(", ", _game.Winners.Select(w => w.Name))</div>
+            }
+            else
+            {
+                var current = _game.CurrentPlayer;
+                <div class="turn" style="--player: @Ui.ColorOf(current.Index)">
+                    <h2>@current.Name — action @_game.ActionNumber / 2</h2>
+                    <p class="hint">@Hint()</p>
+
+                    @if (_repairing)
+                    {
+                        var inPort = current.Ship.Position == _game.Board.Port;
+                        <ShipEditor Initial="current.Ship.Slots" LockTreasureSlot="current.Ship.CarriesTreasure"
+                                    ConfirmLabel="Réparer"
+                                    Hint="@(inPort ? "Au port : tout peut changer." : "En mer : 2 emplacements au plus.")"
+                                    OnConfirm="Repair" OnCancel="() => _repairing = false" />
+                    }
+                    else
+                    {
+                        <div class="actions">
+                            @foreach (var target in _game.AttackableShips())
+                            {
+                                <button class="attack" @onclick="() => AttackShip(target.Index)">⚔ Attaquer @target.Name</button>
+                            }
+                            @if (_game.CanRepair)
+                            {
+                                <button @onclick="() => _repairing = true">🔧 Réparer</button>
+                            }
+                            <button @onclick="Pass">Passer</button>
+                        </div>
+                    }
+                    <Error Message="@_error" />
+                </div>
+            }
+
+            @if (_lastReport is not null)
+            {
+                <div class="report">
+                    <p>Tir : <span class="dice">@string.Join(" ", _lastReport.Fire.Dice.Select(Ui.Die))</span></p>
+                    @if (_lastReport.Riposte is not null)
+                    {
+                        <p>Riposte : <span class="dice">@string.Join(" ", _lastReport.Riposte.Dice.Select(Ui.Die))</span></p>
+                    }
+                </div>
+            }
+
+            @foreach (var player in _game.Players)
+            {
+                <PlayerCard Player="player" Active="player == _game.CurrentPlayer" Goal="_game.TreasuresToWin" />
+            }
+
+            <details class="log" open>
+                <summary>Journal</summary>
+                <ol reversed>
+                    @foreach (var line in _game.Log.Reverse().Take(12))
+                    {
+                        <li>@line</li>
+                    }
+                </ol>
+            </details>
+        </aside>
+    </main>
+}
+
+@code {
+    private static readonly Figure[] DefaultCrew =
+        [Figure.Cannon, Figure.Pirate, Figure.Cannon, Figure.Pirate, Figure.Cannon, Figure.Pirate];
+
+    private readonly string[] _names = ["Rouge", "Bleu", "Vert", "Jaune", "Violet", "Orange"];
+    private Game? _game;
+    private string? _error;
+    private bool _repairing;
+    private AttackReport? _lastReport;
+    private IReadOnlyDictionary<Hex, int> _reachable = new Dictionary<Hex, int>();
+    private IReadOnlySet<Hex> _attackableLairs = new HashSet<Hex>();
+
+    private int PlayerCount { get; set; } = 2;
+
+    private void NewGame()
+    {
+        _game = new Game(_names.Take(PlayerCount).ToList(), new RandomDice());
+        _error = null;
+        _lastReport = null;
+    }
+
+    private void Reset() => _game = null;
+
+    private void Configure(int playerIndex, Figure[] crew) => Act(() =>
+    {
+        _game!.ConfigureShip(playerIndex, crew);
+        if (_game.Players.All(p => _game.IsConfigured(p.Index))) _game.Start();
+    });
+
+    private void Move(Hex hex) => Act(() => _game!.Move(hex));
+
+    private void AttackLair(Hex hex) => Act(() => _lastReport = _game!.AttackLair(hex));
+
+    private void AttackShip(int target) => Act(() => _lastReport = _game!.AttackShip(target));
+
+    private void Repair(Figure[] crew) => Act(() => _game!.Repair(crew));
+
+    private void Pass() => Act(() => _game!.Pass());
+
+    private void Act(Action action)
+    {
+        try
+        {
+            action();
+            _error = null;
+            _repairing = false;
+        }
+        catch (RuleViolationException e)
+        {
+            _error = e.Message;
+        }
+        Refresh();
+    }
+
+    private void Refresh()
+    {
+        if (_game is null) return;
+        _reachable = _game.ReachableHexes();
+        _attackableLairs = _game.AttackableLairs().Select(l => l.Position).ToHashSet();
+    }
+
+    private string Hint()
+    {
+        var game = _game!;
+        var parts = new List<string>();
+        if (game.CanMove) parts.Add("cliquez une case en surbrillance pour vous déplacer");
+        if (_attackableLairs.Count > 0) parts.Add("cliquez un repaire entouré de rouge pour l'attaquer");
+        if (game.CanRepair) parts.Add("vous pouvez réparer");
+        if (game.CurrentPlayer.Ship.Position != game.Board.Port && !game.CurrentPlayer.Ship.CanFight)
+            parts.Add("sans pirate ou sans canon, impossible d'attaquer");
+        return parts.Count == 0 ? "Aucune action possible : passez." : char.ToUpper(parts[0][0]) + string.Join(", ", parts)[1..] + ".";
+    }
+}

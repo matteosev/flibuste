@@ -1,0 +1,101 @@
+@* Plateau en SVG : hexagones à sommet plat, colonnes impaires décalées vers le bas. *@
+
+<svg class="board" viewBox="0 0 @Width.ToString(Inv) @Height.ToString(Inv)" role="img" aria-label="Plateau">
+    @foreach (var (hex, kind) in Game.Board.Cells)
+    {
+        var (cx, cy) = Center(hex);
+        var lair = Game.Lairs.FirstOrDefault(l => l.Position == hex);
+        var reachable = Reachable.ContainsKey(hex);
+        var attackable = lair is not null && AttackableLairs.Contains(hex);
+        var css = kind switch
+        {
+            CellKind.Port => "port",
+            CellKind.Sea => "sea",
+            _ => lair is null ? "looted" : lair.Revealed ? "lair revealed" : "lair",
+        };
+        <g class="cell @css @(reachable ? "reachable" : "") @(attackable ? "attackable" : "")"
+           @onclick="() => OnCellClick(hex, reachable, attackable)">
+            <polygon points="@Polygon(cx, cy)" />
+            @if (kind == CellKind.Port)
+            {
+                <SvgLabel X="@F(cx)" Y="@F(cy + 5)" Class="label">⚓ Port</SvgLabel>
+            }
+            else if (lair is not null && !lair.Revealed)
+            {
+                <SvgLabel X="@F(cx)" Y="@F(cy + 8)" Class="label big">🏰</SvgLabel>
+            }
+            else if (lair is not null)
+            {
+                <SvgLabel X="@F(cx)" Y="@F(cy - 12)" Class="label">@lair.Tile.Name</SvgLabel>
+                <SvgLabel X="@F(cx)" Y="@F(cy + 6)" Class="label small">@LairFigures(lair)</SvgLabel>
+                <SvgLabel X="@F(cx)" Y="@F(cy + 24)" Class="label small">💰 @lair.Chests.Sum()</SvgLabel>
+            }
+            else if (kind == CellKind.Lair)
+            {
+                <SvgLabel X="@F(cx)" Y="@F(cy + 5)" Class="label small">pillé</SvgLabel>
+            }
+            @if (reachable)
+            {
+                <SvgLabel X="@F(cx)" Y="@F(cy + 28)" Class="label small">@Reachable[hex]</SvgLabel>
+            }
+        </g>
+    }
+
+    @foreach (var group in Game.Players.GroupBy(p => p.Ship.Position))
+    {
+        var (cx, cy) = Center(group.Key);
+        var ships = group.ToList();
+        for (var i = 0; i < ships.Count; i++)
+        {
+            var player = ships[i];
+            var angle = ships.Count == 1 ? 0 : 2 * Math.PI * i / ships.Count;
+            var radius = ships.Count == 1 ? 0 : 18;
+            var x = cx + radius * Math.Cos(angle);
+            var y = cy + radius * Math.Sin(angle) - (group.Key == Game.Board.Port ? 20 : 0);
+            <g class="ship @(player == Game.CurrentPlayer ? "active" : "")">
+                <ellipse cx="@F(x)" cy="@F(y)" rx="15" ry="9" fill="@Ui.ColorOf(player.Index)" />
+                @if (player.Ship.CarriesTreasure)
+                {
+                    <SvgLabel X="@F(x)" Y="@F(y + 4)" Class="label tiny">@player.Ship.Treasures</SvgLabel>
+                }
+            </g>
+        }
+    }
+</svg>
+
+@code {
+    private const double R = 44;
+    private static readonly double H = Math.Sqrt(3) * R;
+    private static readonly System.Globalization.CultureInfo Inv = System.Globalization.CultureInfo.InvariantCulture;
+
+    [Parameter, EditorRequired] public Game Game { get; set; } = default!;
+    [Parameter] public IReadOnlyDictionary<Hex, int> Reachable { get; set; } = new Dictionary<Hex, int>();
+    [Parameter] public IReadOnlySet<Hex> AttackableLairs { get; set; } = new HashSet<Hex>();
+    [Parameter] public EventCallback<Hex> OnMove { get; set; }
+    [Parameter] public EventCallback<Hex> OnAttackLair { get; set; }
+
+    private double Width => (Game.Board.Columns - 1) * 1.5 * R + 2 * R + 4;
+    private double Height => Game.Board.Rows * H + H / 2 + 4;
+
+    private static (double x, double y) Center(Hex hex) =>
+        (R + 2 + hex.Col * 1.5 * R, H / 2 + 2 + hex.Row * H + ((hex.Col & 1) == 1 ? H / 2 : 0));
+
+    private static string Polygon(double cx, double cy) =>
+        string.Join(" ", Enumerable.Range(0, 6).Select(i =>
+        {
+            var a = Math.PI / 3 * i;
+            return $"{F(cx + (R - 1) * Math.Cos(a))},{F(cy + (R - 1) * Math.Sin(a))}";
+        }));
+
+    private static string F(double v) => v.ToString("0.#", Inv);
+
+    private static string LairFigures(Lair lair) =>
+        string.Join(" ", lair.Tile.Slots.Select((slot, i) =>
+            lair.Figures[i] == Figure.None ? "" : $"{Ui.Symbol(lair.Figures[i])}{slot.Number?.ToString() ?? "∞"}")
+            .Where(s => s.Length > 0));
+
+    private Task OnCellClick(Hex hex, bool reachable, bool attackable) =>
+        reachable ? OnMove.InvokeAsync(hex)
+        : attackable ? OnAttackLair.InvokeAsync(hex)
+        : Task.CompletedTask;
+}

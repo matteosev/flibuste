@@ -1,0 +1,47 @@
+@* Éditeur des 6 emplacements d'un bateau : un clic fait tourner vide → canon → pirate. *@
+
+<div class="ship-editor">
+    <div class="slots">
+        @for (var n = 1; n <= Ship.SlotCount; n++)
+        {
+            var number = n;
+            var locked = LockTreasureSlot && number == Ship.TreasureSlot;
+            <button class="slot @(Draft[number - 1].ToString().ToLowerInvariant())" disabled="@locked"
+                    title="Emplacement @number : @(locked ? "coffres" : Ui.Label(Draft[number - 1]))"
+                    @onclick="() => Cycle(number)">
+                <span class="num">@number</span>
+                <span class="fig">@(locked ? "💰" : Ui.Symbol(Draft[number - 1]))</span>
+            </button>
+        }
+    </div>
+    <p class="hint">
+        @Draft.Count(f => f == Figure.Cannon) canon(s), @Draft.Count(f => f == Figure.Pirate) pirate(s).
+        @Hint
+    </p>
+    <button class="primary" @onclick="() => OnConfirm.InvokeAsync(Draft.ToArray())">@ConfirmLabel</button>
+    @if (OnCancel.HasDelegate)
+    {
+        <button @onclick="OnCancel">Annuler</button>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<Figure> Initial { get; set; } = [];
+    [Parameter] public bool LockTreasureSlot { get; set; }
+    [Parameter] public string ConfirmLabel { get; set; } = "Valider";
+    [Parameter] public string? Hint { get; set; }
+    [Parameter] public EventCallback<Figure[]> OnConfirm { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private Figure[] Draft { get; set; } = new Figure[Ship.SlotCount];
+
+    protected override void OnParametersSet() => Draft = Initial.ToArray();
+
+    private void Cycle(int number) =>
+        Draft[number - 1] = Draft[number - 1] switch
+        {
+            Figure.None => Figure.Cannon,
+            Figure.Cannon => Figure.Pirate,
+            _ => Figure.None,
+        };
+}

@@ -1,0 +1,9 @@
+@* Razor réserve la balise <text> dans les blocs de code : ce composant la produit hors bloc. *@
+<text x="@X" y="@Y" class="@Class">@ChildContent</text>
+
+@code {
+    [Parameter] public string X { get; set; } = "0";
+    [Parameter] public string Y { get; set; } = "0";
+    [Parameter] public string Class { get; set; } = "label";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

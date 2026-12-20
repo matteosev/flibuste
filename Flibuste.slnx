@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Flibuste.Rules/Flibuste.Rules.csproj" />
+    <Project Path="src/Flibuste.Web/Flibuste.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Flibuste.Rules.Tests/Flibuste.Rules.Tests.csproj" />
+  </Folder>
+</Solution>
