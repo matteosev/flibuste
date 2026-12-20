@@ -1,0 +1,70 @@
+@* Fenêtre modale de choix de la cible : repaires adjacents et bateaux sur la même case.
+   Un clic sur une cible lance l'attaque ; Échap, ✕ ou un clic à côté annule. *@
+
+<div class="modal-backdrop" @onclick="Close">
+    <div class="modal attack-dialog" role="dialog" aria-modal="true" aria-labelledby="attack-title" tabindex="-1"
+         @ref="_dialog" @onclick:stopPropagation @onkeydown="OnKeyDown">
+        <header>
+            <h2 id="attack-title">⚔ Choisir la cible</h2>
+            <button class="icon" title="Annuler" aria-label="Annuler" @onclick="Close">✕</button>
+        </header>
+        <ul class="targets">
+            @foreach (var lair in Lairs)
+            {
+                <li>
+                    <button class="target" @onclick="() => OnAttackLair.InvokeAsync(lair.Position)">
+                        <span class="target-icon">🏰</span>
+                        <span class="target-text">
+                            <strong>@(lair.Revealed ? $"Fort {lair.Tile.Name}" : "Fort inconnu")</strong>
+                            <small>@LairDetails(lair)</small>
+                        </span>
+                    </button>
+                </li>
+            }
+            @foreach (var player in Ships)
+            {
+                <li>
+                    <button class="target" style="--player: @Ui.ColorOf(player.Index)"
+                            @onclick="() => OnAttackShip.InvokeAsync(player.Index)">
+                        <svg class="target-icon" viewBox="0 0 60 52" style="color: @Ui.ColorOf(player.Index)" aria-hidden="true">
+                            <use href="#pirate-ship" />
+                        </svg>
+                        <span class="target-text">
+                            <strong>Bateau de @player.Name</strong>
+                            <small>@ShipDetails(player.Ship)</small>
+                        </span>
+                    </button>
+                </li>
+            }
+        </ul>
+    </div>
+</div>
+
+@code {
+    private ElementReference _dialog;
+
+    [Parameter, EditorRequired] public IReadOnlyList<Lair> Lairs { get; set; } = [];
+    [Parameter, EditorRequired] public IReadOnlyList<Player> Ships { get; set; } = [];
+    [Parameter] public EventCallback<Hex> OnAttackLair { get; set; }
+    [Parameter] public EventCallback<int> OnAttackShip { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await _dialog.FocusAsync();
+    }
+
+    private Task Close() => OnClose.InvokeAsync();
+
+    private Task OnKeyDown(KeyboardEventArgs e) => e.Key == "Escape" ? Close() : Task.CompletedTask;
+
+    private static string LairDetails(Lair lair)
+    {
+        if (!lair.Revealed) return "Défenses révélées à l'attaque";
+        var figures = string.Join(" ", lair.Figures.Where(f => f != Figure.None).Select(Ui.Symbol));
+        return $"{(figures.Length == 0 ? "sans défense" : figures)} · {Ui.Coin} {lair.Chests.Sum()}";
+    }
+
+    private static string ShipDetails(Ship ship) =>
+        $"{Ui.Symbol(Figure.Cannon)} {ship.Cannons} · {Ui.Symbol(Figure.Pirate)} {ship.Pirates} · {Ui.Coin} {ship.Treasures}";
+}

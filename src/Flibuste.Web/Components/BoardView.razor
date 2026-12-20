@@ -57,7 +57,16 @@
             var player = ships[i];
             var x = cx + slots[i].dx;
             var y = cy + slots[i].dy - lift;
-            <g class="ship @(player == Game.CurrentPlayer ? "active" : "")" style="color: @Ui.ColorOf(player.Index)">
+            var target = AttackableShips.Contains(player.Index);
+            <g class="ship @(player == Game.CurrentPlayer ? "active" : "") @(target ? "attackable" : "")"
+               style="color: @Ui.ColorOf(player.Index)"
+               @onclick="() => target ? OnAttackShip.InvokeAsync(player.Index) : Task.CompletedTask">
+                @if (target)
+                {
+                    @* Cadre rouge comme le contour d'un fort attaquable ; toute sa surface est cliquable. *@
+                    <rect class="target-ring" x="@F(x - width / 2 - 3)" y="@F(y - height / 2 - 3)"
+                          width="@F(width + 6)" height="@F(height + 6)" rx="6" />
+                }
                 <use href="#pirate-ship" x="@F(x - width / 2)" y="@F(y - height / 2)"
                      width="@F(width)" height="@F(height)" />
                 @if (player.Ship.CarriesTreasure)
@@ -95,6 +104,8 @@
     [Parameter] public IReadOnlySet<Hex> AttackableLairs { get; set; } = new HashSet<Hex>();
     [Parameter] public EventCallback<Hex> OnMove { get; set; }
     [Parameter] public EventCallback<Hex> OnAttackLair { get; set; }
+    [Parameter] public IReadOnlySet<int> AttackableShips { get; set; } = new HashSet<int>();
+    [Parameter] public EventCallback<int> OnAttackShip { get; set; }
 
     private double Width => (Game.Board.Columns - 1) * 1.5 * R + 2 * R + 4;
     private double Height => Game.Board.Rows * H + H / 2 + 4;

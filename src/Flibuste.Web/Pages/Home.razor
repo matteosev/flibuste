@@ -52,7 +52,8 @@ else
     <main class="table">
         <section class="board-area">
             <BoardView Game="_game" Reachable="_reachable" AttackableLairs="_attackableLairs"
-                       OnMove="Move" OnAttackLair="AttackLair" />
+                       AttackableShips="_attackableShips"
+                       OnMove="Move" OnAttackLair="AttackLair" OnAttackShip="AttackShip" />
         </section>
 
         <section class="ships-area">
@@ -86,9 +87,9 @@ else
                     else
                     {
                         <div class="actions">
-                            @foreach (var target in _game.AttackableShips())
+                            @if (_attackableLairs.Count + _attackableShips.Count > 0)
                             {
-                                <button class="attack" @onclick="() => AttackShip(target.Index)">⚔ Attaquer @target.Name</button>
+                                <button class="attack" @onclick="() => _choosingTarget = true">⚔ Attaquer</button>
                             }
                             @if (_game.CanRepair)
                             {
@@ -119,6 +120,13 @@ else
     {
         <LogDialog Lines="_game.Log" OnClose="() => _showLog = false" />
     }
+
+    @if (_choosingTarget)
+    {
+        <AttackDialog Lairs="_game.AttackableLairs().ToList()" Ships="_game.AttackableShips().ToList()"
+                      OnAttackLair="AttackLair" OnAttackShip="AttackShip"
+                      OnClose="() => _choosingTarget = false" />
+    }
 }
 
 @code {
@@ -130,9 +138,11 @@ else
     private string? _error;
     private bool _repairing;
     private bool _showLog;
+    private bool _choosingTarget;
     private AttackReport? _lastReport;
     private IReadOnlyDictionary<Hex, int> _reachable = new Dictionary<Hex, int>();
     private IReadOnlySet<Hex> _attackableLairs = new HashSet<Hex>();
+    private IReadOnlySet<int> _attackableShips = new HashSet<int>();
 
     private int PlayerCount { get; set; } = 2;
 
@@ -147,6 +157,7 @@ else
     {
         _game = null;
         _showLog = false;
+        _choosingTarget = false;
     }
 
     private void Configure(int playerIndex, Figure[] crew) => Act(() =>
@@ -177,6 +188,7 @@ else
         {
             _error = e.Message;
         }
+        _choosingTarget = false;
         Refresh();
     }
 
@@ -185,6 +197,7 @@ else
         if (_game is null) return;
         _reachable = _game.ReachableHexes();
         _attackableLairs = _game.AttackableLairs().Select(l => l.Position).ToHashSet();
+        _attackableShips = _game.AttackableShips().Select(p => p.Index).ToHashSet();
     }
 
     private string Hint()
@@ -192,7 +205,8 @@ else
         var game = _game!;
         var parts = new List<string>();
         if (game.CanMove) parts.Add("cliquez une case en surbrillance pour vous déplacer");
-        if (_attackableLairs.Count > 0) parts.Add("cliquez un repaire entouré de rouge pour l'attaquer");
+        if (_attackableLairs.Count + _attackableShips.Count > 0)
+            parts.Add("attaquez avec le bouton ou en cliquant une cible entourée de rouge");
         if (game.CanRepair) parts.Add("vous pouvez réparer");
         if (game.CurrentPlayer.Ship.Position != game.Board.Port && !game.CurrentPlayer.Ship.CanFight)
             parts.Add("sans pirate ou sans canon, impossible d'attaquer");
