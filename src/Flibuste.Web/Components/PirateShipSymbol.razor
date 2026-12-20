@@ -1,0 +1,28 @@
+@* Bateau pirate original de Flibuste, déclaré une fois dans les <defs> du plateau
+   puis instancié avec <use href="#pirate-ship">.
+   Coque et bandes des voiles en currentColor : la couleur du joueur se règle avec
+   la propriété CSS color sur le <use> ou un parent.
+   --ship-outline et --ship-outline-width règlent le contour de la coque. *@
+<symbol id="pirate-ship" viewBox="0 0 60 52">
+    @* Beaupré et mâts *@
+    <path d="M52 32 L59 25" stroke="#5a3a1e" stroke-width="2" stroke-linecap="round" />
+    <rect x="22" y="4" width="2.4" height="30" fill="#5a3a1e" />
+    <rect x="38" y="11" width="2.2" height="23" fill="#5a3a1e" />
+    @* Voiles gonflées, avec une bande à la couleur du joueur *@
+    <path d="M12 9 Q23 13 34 9 Q36 19 34 28 Q23 31 12 28 Q10 19 12 9 Z"
+          fill="#f4ecd6" stroke="#5a3a1e" stroke-width="1" />
+    <path d="M11.2 16 Q23 19.5 34.8 16 L35 21 Q23 24.5 11 21 Z" fill="currentColor" />
+    <path d="M31 15 Q39.5 18 48 15 Q49.5 22 48 29 Q39.5 31 31 29 Q29.5 22 31 15 Z"
+          fill="#f4ecd6" stroke="#5a3a1e" stroke-width="1" />
+    <path d="M30.4 20 Q39.5 23 48.6 20 L48.7 24 Q39.5 27 30.3 24 Z" fill="currentColor" />
+    @* Pavillon noir à tête de mort *@
+    <path d="M24.4 1 L35 1 L32.6 4 L35 7 L24.4 7 Z" fill="#141414" />
+    <circle cx="28.4" cy="3.6" r="1.6" fill="#fff" />
+    @* Coque *@
+    <path d="M2 29 L14 32 L55 32 L50 46 Q30 51 9 47 Z" fill="currentColor"
+          style="stroke: var(--ship-outline, #2b1d10); stroke-width: var(--ship-outline-width, 2); stroke-linejoin: round" />
+    <path d="M6 37 L53 37" stroke="#000" stroke-opacity=".28" stroke-width="1.6" />
+    <circle cx="20" cy="41.5" r="1.5" fill="#f4ecd6" />
+    <circle cx="29" cy="42" r="1.5" fill="#f4ecd6" />
+    <circle cx="38" cy="41.5" r="1.5" fill="#f4ecd6" />
+</symbol>

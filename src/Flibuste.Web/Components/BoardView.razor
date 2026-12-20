@@ -1,6 +1,8 @@
 @* Plateau en SVG : hexagones à sommet plat, colonnes impaires décalées vers le bas. *@
 
 <svg class="board" viewBox="0 0 @Width.ToString(Inv) @Height.ToString(Inv)" role="img" aria-label="Plateau">
+    <defs><PirateShipSymbol /></defs>
+
     @foreach (var (hex, kind) in Game.Board.Cells)
     {
         var (cx, cy) = Center(hex);
@@ -52,11 +54,12 @@
             var radius = ships.Count == 1 ? 0 : 18;
             var x = cx + radius * Math.Cos(angle);
             var y = cy + radius * Math.Sin(angle) - (group.Key == Game.Board.Port ? 20 : 0);
-            <g class="ship @(player == Game.CurrentPlayer ? "active" : "")">
-                <ellipse cx="@F(x)" cy="@F(y)" rx="15" ry="9" fill="@Ui.ColorOf(player.Index)" />
+            <g class="ship @(player == Game.CurrentPlayer ? "active" : "")" style="color: @Ui.ColorOf(player.Index)">
+                <use href="#pirate-ship" x="@F(x - ShipWidth / 2)" y="@F(y - ShipHeight / 2)"
+                     width="@F(ShipWidth)" height="@F(ShipHeight)" />
                 @if (player.Ship.CarriesTreasure)
                 {
-                    <SvgLabel X="@F(x)" Y="@F(y + 4)" Class="label tiny">@player.Ship.Treasures</SvgLabel>
+                    <SvgLabel X="@F(x + 1)" Y="@F(y + 13)" Class="label tiny">@player.Ship.Treasures</SvgLabel>
                 }
             </g>
         }
@@ -65,6 +68,8 @@
 
 @code {
     private const double R = 44;
+    private const double ShipWidth = 40;
+    private const double ShipHeight = ShipWidth * 52 / 60;
     private static readonly double H = Math.Sqrt(3) * R;
     private static readonly System.Globalization.CultureInfo Inv = System.Globalization.CultureInfo.InvariantCulture;
 
