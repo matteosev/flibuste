@@ -64,7 +64,7 @@ else
             @if (_game.Phase == GamePhase.Finished)
             {
                 <div class="banner card-with-corner">
-                    <LogButton OnClick="() => _showLog = true" />
+                    <div class="corner"><LogButton OnClick="() => _showLog = true" /></div>
                     🏆 Victoire : @string.Join(", ", _game.Winners.Select(w => w.Name))
                 </div>
             }
@@ -72,9 +72,16 @@ else
             {
                 var current = _game.CurrentPlayer;
                 <div class="turn card-with-corner" style="--player: @Ui.ColorOf(current.Index)">
-                    <LogButton OnClick="() => _showLog = true" />
+                    <div class="corner">
+                        <HelpButton Text="@Hint()" />
+                        <LogButton OnClick="() => _showLog = true" />
+                    </div>
                     <h2>@current.Name — action @_game.ActionNumber / 2</h2>
-                    <p class="hint">@Hint()</p>
+                    @if (NoActionPossible)
+                    {
+                        @* Seule aide affichée d'office : c'est une information, pas un mode d'emploi. *@
+                        <p class="hint">@NoActionHint</p>
+                    }
 
                     @if (_repairing)
                     {
@@ -208,6 +215,11 @@ else
         _attackableShips = _game.AttackableShips().Select(p => p.Index).ToHashSet();
     }
 
+    private const string NoActionHint = "Aucune action possible : passez.";
+
+    private bool NoActionPossible =>
+        !_game!.CanMove && !_game.CanRepair && _attackableLairs.Count + _attackableShips.Count == 0;
+
     private string Hint()
     {
         var game = _game!;
@@ -218,6 +230,6 @@ else
         if (game.CanRepair) parts.Add("vous pouvez réparer");
         if (game.CurrentPlayer.Ship.Position != game.Board.Port && !game.CurrentPlayer.Ship.CanFight)
             parts.Add("sans pirate ou sans canon, impossible d'attaquer");
-        return parts.Count == 0 ? "Aucune action possible : passez." : char.ToUpper(parts[0][0]) + string.Join(", ", parts)[1..] + ".";
+        return parts.Count == 0 ? NoActionHint : char.ToUpper(parts[0][0]) + string.Join(", ", parts)[1..] + ".";
     }
 }

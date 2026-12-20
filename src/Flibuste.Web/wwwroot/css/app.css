@@ -113,11 +113,22 @@ button:disabled { opacity: .6; cursor: default; }
 .error { color: var(--danger); margin: .5rem 0 0; }
 .dice { font-size: 1.8rem; letter-spacing: .2rem; }
 .report p { margin: .2rem 0; }
-/* Bouton du coin haut-droit (journal) */
+/* Boutons du coin haut-droit (aide, journal) */
 .card-with-corner { position: relative; }
-.card-with-corner h2 { padding-right: 2.6rem; }
-button.icon { padding: .2rem .45rem; line-height: 1; font-size: 1.1rem; }
-button.corner { position: absolute; top: .5rem; right: .5rem; }
+.card-with-corner h2 { padding-right: 5rem; }
+button.icon { padding: .2rem .45rem; line-height: 1; font-size: 1.1rem; min-width: 2rem; }
+.corner { position: absolute; top: .5rem; right: .5rem; display: flex; gap: .35rem; }
+
+/* Bulle d'aide : position fixe calculée depuis le bouton, pour ne pas être coupée par les panneaux. */
+.bubble-backdrop { position: fixed; inset: 0; z-index: 90; }
+.bubble {
+    position: fixed; z-index: 91; width: max-content; max-width: min(20rem, calc(100vw - 1rem));
+    background: var(--ink); color: white; padding: .6rem .8rem; border-radius: .6rem;
+    font-size: .95rem; line-height: 1.35; box-shadow: 0 6px 18px rgba(0, 0, 0, .25); outline: none;
+}
+.bubble::after { content: ""; position: absolute; right: .9rem; border: 7px solid transparent; }
+.bubble.below::after { bottom: 100%; border-bottom-color: var(--ink); }
+.bubble.above::after { top: 100%; border-top-color: var(--ink); }
 
 /* Fenêtre modale */
 .modal-backdrop { position: fixed; inset: 0; background: rgba(20, 24, 33, .55); display: grid; place-items: center; padding: 1rem; z-index: 100; }
