@@ -84,9 +84,9 @@ button:disabled { opacity: .6; cursor: default; }
 .label { text-anchor: middle; font-size: 13px; fill: white; pointer-events: none; }
 .label.big { font-size: 26px; }
 .label.small { font-size: 11px; }
-.label.tiny { font-size: 10px; font-weight: bold; fill: black; }
-.ship ellipse { stroke: white; stroke-width: 2; pointer-events: none; }
-.ship.active ellipse { stroke: gold; stroke-width: 4; }
+.label.tiny { font-size: 10px; font-weight: bold; fill: white; paint-order: stroke; stroke: #2b1d10; stroke-width: 2.5px; }
+.ship { pointer-events: none; }
+.ship.active { --ship-outline: gold; --ship-outline-width: 4; }
 
 .side { display: grid; gap: .8rem; align-content: start; }
 .turn, .report, .banner { background: white; border-radius: .8rem; padding: .8rem; }
