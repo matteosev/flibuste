@@ -44,20 +44,20 @@ button:disabled { opacity: .6; cursor: default; }
 .player-name .swatch { width: 1.2rem; height: 1.2rem; border-radius: 50%; background: var(--player); }
 .player-name input, select { font: inherit; padding: .35rem; }
 
-/* Grande largeur : plateau puis tableau des bateaux à gauche, tour et journal à droite.
-   Petite largeur : plateau, tour, puis tableau. */
+/* Grande largeur : plateau à gauche ; à droite, la carte du tour puis les cartes des bateaux.
+   Petite largeur : plateau, tour, puis bateaux. */
 .table {
     flex: 1;
     min-height: 0;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 20rem;
-    grid-template-areas: "board side" "ships side";
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    grid-template-areas: "board side" "board ships";
+    grid-template-rows: auto minmax(0, 1fr);
     gap: 1rem;
     padding: 1rem;
 }
 .board-area { grid-area: board; min-height: 0; display: flex; }
-.ships-area { grid-area: ships; min-height: 0; }
+.ships-area { grid-area: ships; min-height: 0; overflow-y: auto; align-self: start; max-height: 100%; }
 .side { grid-area: side; min-height: 0; overflow-y: auto; }
 @media (max-width: 900px) {
     .table {
